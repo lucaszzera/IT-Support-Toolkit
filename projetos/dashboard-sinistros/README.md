@@ -29,7 +29,7 @@ Projeto demonstrativo de análise operacional de sinistros, desenvolvido com Pyt
 ## Arquivos
 
 - `dashboard_sinistros.py` — script de análise, gráficos e exportação.
-- `Base_Sinistros_2000.csv` — base sintética com 2.000 registros (disponibilizada para download junto ao projeto).
+- `Base_Sinistros_2000.csv` — base sintética com 2.000 registros; baixe o arquivo CSV disponibilizado separadamente para executar a demonstração.
 - `dashboard-preview.svg` — prévia visual ilustrativa do painel.
 
 ## Tecnologias
