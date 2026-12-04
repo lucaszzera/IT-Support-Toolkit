@@ -21,6 +21,7 @@ A demonstração pode utilizar nomes de seguradoras que atuam no mercado — **M
 - Acompanhamento de SLA e tempo de encerramento.
 - Valores estimados e valores efetivamente pagos.
 - Gráficos por status, tipo, período, região e seguradora (quando a coluna estiver disponível).
+- Consolidação territorial nas cinco macrorregiões brasileiras: Norte, Nordeste, Centro-Oeste, Sudeste e Sul; UFs também são reconhecidas automaticamente.
 - Exportação de indicadores para Excel.
 
 ## Arquivos do projeto
@@ -56,6 +57,8 @@ Para Excel, a planilha de origem deve se chamar `Base_Sinistros`.
 ## Estrutura esperada da base
 
 Colunas obrigatórias: `ID_Sinistro`, `Data_Abertura`, `Status`, `Tipo_Sinistro`, `Região`, `Valor_Estimado_R$`, `Valor_Pago_R$`, `Dias_Em_Aberto`, `Prazo_SLA_Dias`.
+
+Coluna `Região`: pode receber a macrorregião (Norte, Nordeste, Centro-Oeste, Sudeste ou Sul) ou a sigla da UF; o script consolida automaticamente as UFs nas cinco macrorregiões brasileiras.
 
 Coluna opcional: `Seguradora`. Quando presente, o relatório também gera a distribuição de sinistros por seguradora. Os nomes MAPFRE, Allianz, Porto Seguro e Pier podem ser usados em uma base inteiramente fictícia.
 
