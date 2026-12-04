@@ -1,0 +1,117 @@
+"""Dashboard de sinistros: indicadores, gráficos e exportação Excel.
+Uso: python dashboard_sinistros.py --entrada base.xlsx --saida Dashboard_Atualizado.xlsx
+"""
+import argparse
+import os
+import pandas as pd
+import matplotlib.pyplot as plt
+from openpyxl import load_workbook
+from openpyxl.styles import Font, PatternFill
+from openpyxl.utils import get_column_letter
+
+REQUIRED = [
+    "ID_Sinistro", "Data_Abertura", "Status", "Tipo_Sinistro", "Região",
+    "Valor_Estimado_R$", "Valor_Pago_R$", "Dias_Em_Aberto", "Prazo_SLA_Dias"
+]
+
+def load_data(path):
+    if path.lower().endswith(".csv"):
+        df = pd.read_csv(path, sep=None, engine="python")
+    else:
+        df = pd.read_excel(path, sheet_name="Base_Sinistros")
+    missing = [col for col in REQUIRED if col not in df.columns]
+    if missing:
+        raise ValueError(f"Colunas ausentes: {missing}")
+    df["Data_Abertura"] = pd.to_datetime(df["Data_Abertura"], errors="coerce")
+    for col in ["Valor_Estimado_R$", "Valor_Pago_R$", "Dias_Em_Aberto", "Prazo_SLA_Dias"]:
+        df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    return df
+
+def add_sla(df):
+    closed = df["Status"].isin(["Concluído", "Negado"])
+    days = df["Dias_Em_Aberto"].copy()
+    if "Dias_Para_Encerrar" in df:
+        days.loc[closed] = pd.to_numeric(df.loc[closed, "Dias_Para_Encerrar"], errors="coerce").fillna(0)
+    df["SLA_Status"] = (days > df["Prazo_SLA_Dias"]).map(
+        {True: "Estourado", False: "Dentro do prazo"}
+    )
+    return df
+
+def metrics(df):
+    closed = df["Status"].isin(["Concluído", "Negado"])
+    completed = df[df["Status"] == "Concluído"]
+    paid = df["Valor_Pago_R$"].sum()
+    return {
+        "Total de sinistros": len(df),
+        "Em andamento": int((~closed).sum()),
+        "Concluídos": int((df["Status"] == "Concluído").sum()),
+        "Negados": int((df["Status"] == "Negado").sum()),
+        "Valor pago pela seguradora (R$)": paid,
+        "Ticket médio pago por sinistro (R$)": paid / len(df) if len(df) else 0,
+        "Exposição estimada (R$)": df["Valor_Estimado_R$"].sum(),
+        "Índice dentro do SLA": (df["SLA_Status"] == "Dentro do prazo").mean() if len(df) else 0,
+        "Tempo médio de encerramento (dias)": (
+            completed["Dias_Para_Encerrar"].mean()
+            if "Dias_Para_Encerrar" in completed and len(completed) else 0
+        ),
+    }
+
+def charts(df, output_dir):
+    os.makedirs(output_dir, exist_ok=True)
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
+    df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
+    monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
+    monthly.tail(12).plot(kind="line", marker="o", ax=axes[1, 0], title="Aberturas por mês")
+    df.groupby("Região")["Valor_Pago_R$"].sum().sort_values().plot(
+        kind="barh", ax=axes[1, 1], title="Valor pago por região (R$)"
+    )
+    plt.tight_layout()
+    path = os.path.join(output_dir, "graficos_sinistros.png")
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+def export_excel(df, kpis, output):
+    with pd.ExcelWriter(output, engine="openpyxl") as writer:
+        df.to_excel(writer, index=False, sheet_name="Base_Sinistros")
+        pd.DataFrame(kpis.items(), columns=["Indicador", "Valor"]).to_excel(
+            writer, index=False, sheet_name="Indicadores"
+        )
+        df["Status"].value_counts().rename_axis("Status").reset_index(
+            name="Quantidade"
+        ).to_excel(writer, index=False, sheet_name="Resumo_Status")
+        df["Tipo_Sinistro"].value_counts().rename_axis("Tipo").reset_index(
+            name="Quantidade"
+        ).to_excel(writer, index=False, sheet_name="Resumo_Tipos")
+        df.groupby("Região")["Valor_Pago_R$"].sum().reset_index().to_excel(
+            writer, index=False, sheet_name="Resumo_Regiao"
+        )
+    wb = load_workbook(output)
+    for ws in wb.worksheets:
+        ws.freeze_panes = "A2"
+        for cell in ws[1]:
+            cell.fill = PatternFill("solid", fgColor="17365D")
+            cell.font = Font(color="FFFFFF", bold=True)
+        for col in ws.columns:
+            width = max(len(str(c.value or "")) for c in col) + 2
+            ws.column_dimensions[get_column_letter(col[0].column)].width = min(max(width, 14), 36)
+    wb.save(output)
+
+def main():
+    parser = argparse.ArgumentParser(description="Dashboard de controle de sinistros")
+    parser.add_argument("--entrada", required=True, help="Arquivo .xlsx ou .csv")
+    parser.add_argument("--saida", default="Dashboard_Atualizado.xlsx")
+    args = parser.parse_args()
+    df = add_sla(load_data(args.entrada))
+    kpis = metrics(df)
+    export_excel(df, kpis, args.saida)
+    image = charts(df, os.path.dirname(args.saida) or ".")
+    print("Indicadores:")
+    for name, value in kpis.items():
+        print(f"- {name}: {value:,.2f}" if isinstance(value, float) else f"- {name}: {value}")
+    print(f"Excel gerado: {args.saida}")
+    print(f"Gráficos: {image}")
+
+if __name__ == "__main__":
+    main()
