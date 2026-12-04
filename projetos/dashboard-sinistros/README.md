@@ -2,39 +2,40 @@
 
 Projeto demonstrativo de análise operacional de sinistros, desenvolvido com Python, pandas, Matplotlib e Excel.
 
-## Base demonstrativa
+## Visão geral
 
-- **2.000 registros fictícios**
-- **6 categorias de sinistro:** Colisão, Colisão 3ª, Roubo, Furto, Enchente e Roubo/Furto recuperado.
-- **5 macrorregiões brasileiras** e as **27 UFs**.
-- Período de abertura simulado: janeiro de 2025 a novembro de 2026.
-- Campos operacionais: status, UF, região, cidade, canal de abertura, dias em aberto e prazo de SLA.
+- **2.000 registros sintéticos** de sinistros
+- **27 UFs** distribuídas pelas cinco macrorregiões brasileiras
+- **6 categorias:** Colisão, Colisão 3ª, Furto, Roubo, Enchente e Roubo/Furto recuperado
+- Período simulado: janeiro de 2025 a novembro de 2026
+- Indicadores operacionais e acompanhamento de SLA
+- Sem valores pagos, ticket médio ou indicadores financeiros
 
-> **Aviso:** todos os registros são sintéticos e foram criados exclusivamente para demonstração e portfólio. Não representam ocorrências, segurados, empresas ou estatísticas reais. Os volumes por região e categoria são parâmetros simulados, não estimativas oficiais do mercado.
+> **Aviso:** todos os registros e indicadores são fictícios, criados exclusivamente para fins educacionais e de portfólio. Não representam estatísticas oficiais, dados de clientes ou resultados de seguradoras.
+
+## Dashboard
 
 ![Prévia do dashboard](./dashboard-preview.svg)
 
+A versão PNG em alta resolução está disponível no arquivo `dashboard-sinistros-2000.png`.
+
 ## Análises disponíveis
 
-- Quantidade total de sinistros, em andamento, concluídos e negados.
-- Distribuição por tipo de sinistro.
-- Distribuição por macrorregião.
-- Cruzamento entre tipo de sinistro e região.
-- Evolução mensal das aberturas.
-- Distribuição por status.
-- Ranking das 10 UFs com maior volume.
-- Indicadores de SLA quando a base contém os campos correspondentes.
-- Exportação de base e resumos para Excel.
+- Quantidade de sinistros por tipo
+- Quantidade por macrorregião
+- Cruzamento entre tipo de sinistro e região
+- Evolução mensal das aberturas
+- Distribuição por status
+- Ranking das 10 UFs com mais ocorrências
+- KPIs de total registrado, concluídos, em andamento e UFs representadas
 
 ## Arquivos
 
-- `dashboard_sinistros.py` — script de análise, gráficos e exportação.
-- `Base_Sinistros_2000.csv` — base sintética com 2.000 registros; baixe o arquivo CSV disponibilizado separadamente para executar a demonstração.
-- `dashboard-preview.svg` — prévia visual ilustrativa do painel.
-
-## Tecnologias
-
-Python, pandas, Matplotlib, openpyxl e Microsoft Excel.
+- `dashboard_sinistros.py`: script para leitura da base, geração do dashboard PNG e exportação dos resumos para Excel.
+- `dashboard-preview.svg`: prévia vetorial do painel.
+- `Base_Sinistros_2000.csv`: base demonstrativa com 2.000 registros.
+- `dashboard-sinistros-2000.png`: dashboard em alta resolução.
+- `Resumo_Sinistros_2000.xlsx`: base e tabelas-resumo em Excel.
 
 ## Como executar
 
@@ -47,15 +48,15 @@ pip install pandas matplotlib openpyxl
 Execute:
 
 ```bash
-python dashboard_sinistros.py --entrada Base_Sinistros_2000.csv --saida Dashboard_Atualizado.xlsx
+python dashboard_sinistros.py --entrada Base_Sinistros_2000.csv --saida dashboard-sinistros.png --excel Resumo_Sinistros.xlsx
 ```
 
-## Estrutura da base
+O script também aceita arquivo Excel com uma aba chamada `Base_Sinistros`.
 
-Campos: `ID_Sinistro`, `Data_Abertura`, `Status`, `Tipo_Sinistro`, `UF`, `Região`, `Cidade`, `Canal_Abertura`, `Dias_Em_Aberto`, `Prazo_SLA_Dias` e `Dias_Para_Encerrar`.
+## Regras de classificação regional
 
-A coluna `Região` é compatível com as cinco macrorregiões e o script também reconhece siglas de UFs para consolidar os dados regionalmente.
+O script reconhece automaticamente as 27 siglas de UFs e consolida os registros nas cinco macrorregiões: Norte, Nordeste, Centro-Oeste, Sudeste e Sul.
 
-## Observação metodológica
+## Tecnologias
 
-As seis categorias são tratadas como classificações exclusivas nesta base de demonstração. “Colisão 3ª” representa ocorrências em que o segurado causa danos a terceiros. “Roubo/Furto recuperado” representa casos classificados como recuperados. Em uma base real, as regras de classificação devem ser alinhadas ao dicionário de dados e ao processo operacional da organização.
+Python • pandas • Matplotlib • openpyxl • Excel
