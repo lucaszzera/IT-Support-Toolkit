@@ -42,7 +42,7 @@ def build_dashboard(df, output):
     top_ufs=df.UF.value_counts().head(10).sort_values()
     plt.rcParams.update({"font.family":"DejaVu Sans","font.size":9,"axes.titlesize":11,"axes.labelsize":8})
     fig=plt.figure(figsize=(18,12),facecolor="#f3f6fb")
-    gs=GridSpec(3,4,figure=fig,left=.045,right=.98,top=.88,bottom=.07,wspace=.35,hspace=.48)
+    gs=GridSpec(3,4,figure=fig,left=.045,right=.98,top=.78,bottom=.07,wspace=.35,hspace=.48)
     fig.text(.05,.95,"DASHBOARD DE CONTROLE DE SINISTROS",fontsize=22,fontweight="bold",color="#14233b")
     d0,d1=df.Data_Abertura.min(),df.Data_Abertura.max()
     period=f"{d0:%m/%Y}–{d1:%m/%Y}" if pd.notna(d0) and pd.notna(d1) else "Período não informado"
