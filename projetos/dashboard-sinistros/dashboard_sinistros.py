@@ -41,7 +41,7 @@ def metrics(df):
     closed = df["Status"].isin(["Concluído", "Negado"])
     completed = df[df["Status"] == "Concluído"]
     paid = df["Valor_Pago_R$"].sum()
-    return {
+    result = {
         "Total de sinistros": len(df),
         "Em andamento": int((~closed).sum()),
         "Concluídos": int((df["Status"] == "Concluído").sum()),
@@ -55,17 +55,30 @@ def metrics(df):
             if "Dias_Para_Encerrar" in completed and len(completed) else 0
         ),
     }
+    if "Seguradora" in df.columns:
+        result["Quantidade de seguradoras"] = int(df["Seguradora"].nunique())
+    return result
 
 def charts(df, output_dir):
     os.makedirs(output_dir, exist_ok=True)
-    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
-    df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
-    df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
-    monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
-    monthly.tail(12).plot(kind="line", marker="o", ax=axes[1, 0], title="Aberturas por mês")
-    df.groupby("Região")["Valor_Pago_R$"].sum().sort_values().plot(
-        kind="barh", ax=axes[1, 1], title="Valor pago por região (R$)"
-    )
+    if "Seguradora" in df.columns:
+        fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+        df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
+        df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
+        monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
+        monthly.tail(12).plot(kind="line", marker="o", ax=axes[1, 0], title="Aberturas por mês")
+        df.groupby("Seguradora").size().sort_values().plot(
+            kind="barh", ax=axes[1, 1], title="Sinistros por seguradora"
+        )
+    else:
+        fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+        df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
+        df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
+        monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
+        monthly.tail(12).plot(kind="line", marker="o", ax=axes[1, 0], title="Aberturas por mês")
+        df.groupby("Região")["Valor_Pago_R$"].sum().sort_values().plot(
+            kind="barh", ax=axes[1, 1], title="Valor pago por região (R$)"
+        )
     plt.tight_layout()
     path = os.path.join(output_dir, "graficos_sinistros.png")
     fig.savefig(path, dpi=150, bbox_inches="tight")
@@ -87,6 +100,11 @@ def export_excel(df, kpis, output):
         df.groupby("Região")["Valor_Pago_R$"].sum().reset_index().to_excel(
             writer, index=False, sheet_name="Resumo_Regiao"
         )
+        if "Seguradora" in df.columns:
+            df.groupby("Seguradora").agg(
+                Quantidade=("ID_Sinistro", "count"),
+                Valor_Pago_R=("Valor_Pago_R$", "sum")
+            ).reset_index().to_excel(writer, index=False, sheet_name="Resumo_Seguradora")
     wb = load_workbook(output)
     for ws in wb.worksheets:
         ws.freeze_panes = "A2"
@@ -99,7 +117,7 @@ def export_excel(df, kpis, output):
     wb.save(output)
 
 def main():
-    parser = argparse.ArgumentParser(description="Dashboard de controle de sinistros")
+    parser = argparse.ArgumentParser(description="Dashboard demonstrativo de controle de sinistros")
     parser.add_argument("--entrada", required=True, help="Arquivo .xlsx ou .csv")
     parser.add_argument("--saida", default="Dashboard_Atualizado.xlsx")
     args = parser.parse_args()
