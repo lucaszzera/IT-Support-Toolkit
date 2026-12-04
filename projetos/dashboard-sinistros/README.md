@@ -10,6 +10,8 @@ Projeto demonstrativo de análise operacional e financeira de sinistros de segur
 
 > Os números e registros são fictícios e servem exclusivamente para demonstração/portfólio. Não representam dados de uma seguradora real.
 
+![Prévia do dashboard](./dashboard-preview.svg)
+
 ## Recursos
 
 - Base de sinistros com status, tipo, região, oficina, regulador e datas.
@@ -18,6 +20,11 @@ Projeto demonstrativo de análise operacional e financeira de sinistros de segur
 - Valores estimados e valores efetivamente pagos.
 - Gráficos por status, tipo, período e região.
 - Exportação de indicadores para Excel.
+
+## Arquivos do projeto
+
+- `dashboard_sinistros.py` — análise e geração de relatórios a partir de uma base Excel/CSV.
+- `dashboard-preview.svg` — prévia visual do painel para visualização no GitHub.
 
 ## Tecnologias
 
