@@ -49,6 +49,10 @@ def load_data(path):
 def add_sla(df):
     if {"Dias_Em_Aberto", "Prazo_SLA_Dias"}.issubset(df.columns):
         days = pd.to_numeric(df["Dias_Em_Aberto"], errors="coerce").fillna(0)
+        if "Dias_Para_Encerrar" in df.columns:
+            closed = df["Status"].isin(["Concluído", "Negado"])
+            closed_days = pd.to_numeric(df["Dias_Para_Encerrar"], errors="coerce")
+            days.loc[closed] = closed_days.loc[closed].fillna(days.loc[closed])
         deadline = pd.to_numeric(df["Prazo_SLA_Dias"], errors="coerce").fillna(0)
         df["SLA_Status"] = (days > deadline).map({True: "Estourado", False: "Dentro do prazo"})
     return df
