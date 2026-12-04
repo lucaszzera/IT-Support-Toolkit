@@ -2,15 +2,15 @@
 <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101d36"/><stop offset="1" stop-color="#244f91"/></linearGradient></defs>
 <rect width="1200" height="680" fill="#f3f6fb"/><rect x="0" y="0" width="1200" height="155" fill="url(#bg)"/>
 <text x="48" y="58" fill="#fff" font-family="Arial" font-size="31" font-weight="700">Dashboard de Controle de Sinistros</text>
-<text x="48" y="94" fill="#dbeafe" font-family="Arial" font-size="17">Painel demonstrativo • Dados fictícios • Pagamentos da seguradora</text>
+<text x="48" y="94" fill="#dbeafe" font-family="Arial" font-size="17">Painel demonstrativo • Dados fictícios • Seguradoras de referência</text>
 <g font-family="Arial"><rect x="48" y="184" width="250" height="116" rx="14" fill="#fff"/><rect x="322" y="184" width="250" height="116" rx="14" fill="#fff"/><rect x="596" y="184" width="250" height="116" rx="14" fill="#fff"/><rect x="870" y="184" width="282" height="116" rx="14" fill="#fff"/>
-<g fill="#64748b" font-size="15"><text x="72" y="218">SINISTROS REGISTRADOS</text><text x="346" y="218">VALOR PAGO</text><text x="620" y="218">TICKET MÉDIO</text><text x="894" y="218">REGISTROS NA BASE</text></g>
-<g fill="#172033" font-size="32" font-weight="700"><text x="72" y="267">329</text><text x="346" y="267">R$ 1,5 mi</text><text x="620" y="267">R$ 4.559,27</text><text x="894" y="267">329</text></g>
+<g fill="#64748b" font-size="15"><text x="72" y="218">SINISTROS REGISTRADOS</text><text x="346" y="218">VALOR PAGO</text><text x="620" y="218">TICKET MÉDIO</text><text x="894" y="218">SEGURADORAS</text></g>
+<g fill="#172033" font-size="32" font-weight="700"><text x="72" y="267">329</text><text x="346" y="267">R$ 1,5 mi</text><text x="620" y="267">R$ 4.559,27</text><text x="894" y="267">4</text></g>
 <rect x="48" y="326" width="540" height="300" rx="14" fill="#fff"/><rect x="612" y="326" width="540" height="300" rx="14" fill="#fff"/>
-<text x="76" y="365" fill="#172033" font-size="20" font-weight="700">Distribuição por status</text><text x="640" y="365" fill="#172033" font-size="20" font-weight="700">Pagamentos por região</text>
-<g fill="#64748b" font-size="13"><text x="76" y="398">Gráfico ilustrativo — consulte a planilha para os dados detalhados</text><text x="640" y="398">Valores efetivamente pagos pela seguradora</text></g>
-<g fill="#315fba"><rect x="80" y="435" width="300" height="24" rx="5"/><rect x="80" y="480" width="220" height="24" rx="5"/><rect x="80" y="525" width="120" height="24" rx="5"/></g>
-<g fill="#334155" font-size="14"><text x="80" y="426">Em análise</text><text x="80" y="471">Concluídos</text><text x="80" y="516">Outros status</text></g>
-<g fill="#315fba"><rect x="644" y="435" width="340" height="24" rx="5"/><rect x="644" y="480" width="250" height="24" rx="5"/><rect x="644" y="525" width="165" height="24" rx="5"/></g>
+<text x="76" y="365" fill="#172033" font-size="20" font-weight="700">Distribuição por seguradora</text><text x="640" y="365" fill="#172033" font-size="20" font-weight="700">Pagamentos por região</text>
+<g fill="#64748b" font-size="13"><text x="76" y="398">Categorias ilustrativas — sem vínculo com as empresas</text><text x="640" y="398">Valores fictícios efetivamente pagos</text></g>
+<g fill="#334155" font-size="15"><text x="80" y="445">MAPFRE</text><text x="80" y="490">Allianz</text><text x="80" y="535">Porto Seguro</text><text x="80" y="580">Pier</text></g>
+<g fill="#315fba"><rect x="210" y="426" width="300" height="23" rx="5"/><rect x="210" y="471" width="245" height="23" rx="5"/><rect x="210" y="516" width="205" height="23" rx="5"/><rect x="210" y="561" width="145" height="23" rx="5"/>
+<rect x="644" y="435" width="340" height="24" rx="5"/><rect x="644" y="480" width="250" height="24" rx="5"/><rect x="644" y="525" width="165" height="24" rx="5"/></g>
 <g fill="#334155" font-size="14"><text x="644" y="426">Sudeste</text><text x="644" y="471">Sul</text><text x="644" y="516">Demais regiões</text></g>
-<text x="48" y="656" fill="#64748b" font-size="12">Projeto de portfólio • Indicadores ilustrativos • Valores em BRL</text></g></svg>
+<text x="48" y="646" fill="#64748b" font-size="12">Projeto de portfólio • Dados e gráficos ilustrativos • Sem vínculo, parceria ou endosso das marcas</text></g></svg>
