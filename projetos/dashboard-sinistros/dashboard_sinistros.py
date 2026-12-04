@@ -1,4 +1,4 @@
-"""Dashboard de sinistros: indicadores, gráficos e exportação Excel.
+"""Dashboard demonstrativo de sinistros: indicadores, gráficos e exportação Excel.
 Uso: python dashboard_sinistros.py --entrada base.xlsx --saida Dashboard_Atualizado.xlsx
 """
 import argparse
@@ -14,6 +14,35 @@ REQUIRED = [
     "Valor_Estimado_R$", "Valor_Pago_R$", "Dias_Em_Aberto", "Prazo_SLA_Dias"
 ]
 
+UF_TO_REGION = {
+    "AC": "Norte", "AP": "Norte", "AM": "Norte", "PA": "Norte",
+    "RO": "Norte", "RR": "Norte", "TO": "Norte",
+    "AL": "Nordeste", "BA": "Nordeste", "CE": "Nordeste", "MA": "Nordeste",
+    "PB": "Nordeste", "PE": "Nordeste", "PI": "Nordeste", "RN": "Nordeste",
+    "SE": "Nordeste",
+    "DF": "Centro-Oeste", "GO": "Centro-Oeste", "MT": "Centro-Oeste", "MS": "Centro-Oeste",
+    "ES": "Sudeste", "MG": "Sudeste", "RJ": "Sudeste", "SP": "Sudeste",
+    "PR": "Sul", "RS": "Sul", "SC": "Sul",
+}
+REGION_ORDER = ["Norte", "Nordeste", "Centro-Oeste", "Sudeste", "Sul"]
+
+def normalize_region(value):
+    if pd.isna(value):
+        return "Não informado"
+    label = str(value).strip()
+    key = label.upper()
+    if key in UF_TO_REGION:
+        return UF_TO_REGION[key]
+    aliases = {
+        "CENTRO OESTE": "Centro-Oeste",
+        "CENTRO-OESTE": "Centro-Oeste",
+        "NORTE": "Norte",
+        "NORDESTE": "Nordeste",
+        "SUDESTE": "Sudeste",
+        "SUL": "Sul",
+    }
+    return aliases.get(key, label)
+
 def load_data(path):
     if path.lower().endswith(".csv"):
         df = pd.read_csv(path, sep=None, engine="python")
@@ -23,6 +52,7 @@ def load_data(path):
     if missing:
         raise ValueError(f"Colunas ausentes: {missing}")
     df["Data_Abertura"] = pd.to_datetime(df["Data_Abertura"], errors="coerce")
+    df["Região"] = df["Região"].apply(normalize_region)
     for col in ["Valor_Estimado_R$", "Valor_Pago_R$", "Dias_Em_Aberto", "Prazo_SLA_Dias"]:
         df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
     return df
@@ -61,24 +91,25 @@ def metrics(df):
 
 def charts(df, output_dir):
     os.makedirs(output_dir, exist_ok=True)
+    fig, axes = plt.subplots(2, 3, figsize=(17, 10))
+    df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
+    df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
+    monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
+    monthly.tail(12).plot(kind="line", marker="o", ax=axes[0, 2], title="Aberturas por mês")
+
+    regional = df.groupby("Região")["Valor_Pago_R$"].sum()
+    regional = regional.reindex([r for r in REGION_ORDER if r in regional.index] +
+                                [r for r in regional.index if r not in REGION_ORDER])
+    regional.plot(kind="barh", ax=axes[1, 0], title="Valor pago por macrorregião (R$)")
+
     if "Seguradora" in df.columns:
-        fig, axes = plt.subplots(2, 2, figsize=(14, 9))
-        df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
-        df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
-        monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
-        monthly.tail(12).plot(kind="line", marker="o", ax=axes[1, 0], title="Aberturas por mês")
         df.groupby("Seguradora").size().sort_values().plot(
             kind="barh", ax=axes[1, 1], title="Sinistros por seguradora"
         )
     else:
-        fig, axes = plt.subplots(2, 2, figsize=(14, 9))
-        df["Status"].value_counts().plot(kind="barh", ax=axes[0, 0], title="Sinistros por status")
-        df["Tipo_Sinistro"].value_counts().plot(kind="bar", ax=axes[0, 1], title="Sinistros por tipo")
-        monthly = df.groupby(df["Data_Abertura"].dt.to_period("M")).size()
-        monthly.tail(12).plot(kind="line", marker="o", ax=axes[1, 0], title="Aberturas por mês")
-        df.groupby("Região")["Valor_Pago_R$"].sum().sort_values().plot(
-            kind="barh", ax=axes[1, 1], title="Valor pago por região (R$)"
-        )
+        axes[1, 1].axis("off")
+        axes[1, 1].set_title("Seguradora (coluna opcional)")
+    df["SLA_Status"].value_counts().plot(kind="bar", ax=axes[1, 2], title="Situação do SLA")
     plt.tight_layout()
     path = os.path.join(output_dir, "graficos_sinistros.png")
     fig.savefig(path, dpi=150, bbox_inches="tight")
@@ -97,9 +128,11 @@ def export_excel(df, kpis, output):
         df["Tipo_Sinistro"].value_counts().rename_axis("Tipo").reset_index(
             name="Quantidade"
         ).to_excel(writer, index=False, sheet_name="Resumo_Tipos")
-        df.groupby("Região")["Valor_Pago_R$"].sum().reset_index().to_excel(
-            writer, index=False, sheet_name="Resumo_Regiao"
-        )
+        regional = df.groupby("Região")["Valor_Pago_R$"].sum().reindex(
+            [r for r in REGION_ORDER if r in df["Região"].unique()] +
+            [r for r in df["Região"].unique() if r not in REGION_ORDER]
+        ).reset_index()
+        regional.to_excel(writer, index=False, sheet_name="Resumo_Regiao")
         if "Seguradora" in df.columns:
             df.groupby("Seguradora").agg(
                 Quantidade=("ID_Sinistro", "count"),
