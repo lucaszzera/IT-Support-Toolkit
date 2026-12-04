@@ -15,25 +15,22 @@ Projeto demonstrativo de análise operacional de sinistros, desenvolvido com Pyt
 
 ## Dashboard
 
-![Prévia do dashboard](./dashboard-preview.svg)
+![Dashboard de sinistros com dados sintéticos](./dashboard-preview.svg)
 
-A versão PNG em alta resolução é gerada pelo script e também foi disponibilizada para download.
+## Arquivos do projeto
+
+- `dashboard_sinistros.py`: script para leitura da base, geração do dashboard PNG e exportação dos resumos para Excel.
+- `dashboard-preview.svg`: prévia vetorial com gráficos e quantidades calculados a partir da base.
+- `Base_Sinistros_2000.csv`: base sintética com 2.000 registros.
 
 ## Análises disponíveis
 
-- Quantidade de sinistros por tipo
-- Quantidade por macrorregião
+- Quantidade de sinistros por tipo e macrorregião
 - Cruzamento entre tipo de sinistro e região
 - Evolução mensal das aberturas
 - Distribuição por status
 - Ranking das 10 UFs com mais ocorrências
 - KPIs de total registrado, concluídos, em andamento e UFs representadas
-
-## Arquivos
-
-- `dashboard_sinistros.py`: script para leitura da base, geração do dashboard PNG e exportação dos resumos para Excel.
-- `dashboard-preview.svg`: prévia vetorial do painel.
-A base CSV, o dashboard PNG em alta resolução e a planilha de resumos são disponibilizados como arquivos para download nesta conversa. Para executar o script, salve a base CSV na mesma pasta do código.
 
 ## Como executar
 
