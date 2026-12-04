@@ -17,7 +17,7 @@ Projeto demonstrativo de análise operacional de sinistros, desenvolvido com Pyt
 
 ![Prévia do dashboard](./dashboard-preview.svg)
 
-A versão PNG em alta resolução está disponível no arquivo `dashboard-sinistros-2000.png`.
+A versão PNG em alta resolução é gerada pelo script e também foi disponibilizada para download.
 
 ## Análises disponíveis
 
@@ -33,9 +33,7 @@ A versão PNG em alta resolução está disponível no arquivo `dashboard-sinist
 
 - `dashboard_sinistros.py`: script para leitura da base, geração do dashboard PNG e exportação dos resumos para Excel.
 - `dashboard-preview.svg`: prévia vetorial do painel.
-- `Base_Sinistros_2000.csv`: base demonstrativa com 2.000 registros.
-- `dashboard-sinistros-2000.png`: dashboard em alta resolução.
-- `Resumo_Sinistros_2000.xlsx`: base e tabelas-resumo em Excel.
+A base CSV, o dashboard PNG em alta resolução e a planilha de resumos são disponibilizados como arquivos para download nesta conversa. Para executar o script, salve a base CSV na mesma pasta do código.
 
 ## Como executar
 
